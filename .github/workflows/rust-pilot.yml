@@ -1,0 +1,21 @@
+name: Rust pilot
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  pilot-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup show
+      - run: bash scripts/gate.sh
+      - run: docker build --platform linux/amd64 --tag rust-health-pilot:ci .
+      - run: bash scripts/smoke-image.sh rust-health-pilot:ci
