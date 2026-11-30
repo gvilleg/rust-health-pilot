@@ -4,7 +4,7 @@ use tokio::{net::TcpListener, signal};
 
 fn health_routes() -> Router {
     Router::new()
-        .route("/health", get(|| async { "ok\n" }))
+        .route("/healthz", get(|| async { "ok\n" }))
         .route("/readyz", get(|| async { "ready\n" }))
 }
 
