@@ -8,7 +8,7 @@ trap 'docker rm --force "$container" >/dev/null' EXIT
 
 address=$(docker port "$container" 8080/tcp)
 base="http://$address"
-test "$(docker inspect --format '{{.Config.User}}' "$container")" = nonroot
+test "$(docker inspect --format '{{.Config.User}}' "$container")" = 65532
 test "$(curl --fail --silent --show-error --max-time 2 --retry 10 \
     --retry-connrefused --retry-delay 1 "$base/readyz")" = ready
 test "$(curl --fail --silent --show-error --max-time 2 "$base/healthz")" = ok
