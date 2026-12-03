@@ -15,7 +15,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: rustup show
+      - run: rustup toolchain install
+      - run: rustup show active-toolchain
       - run: bash scripts/gate.sh
       - run: docker build --platform linux/amd64 --tag rust-health-pilot:ci .
       - run: bash scripts/smoke-image.sh rust-health-pilot:ci
