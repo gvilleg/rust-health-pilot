@@ -18,14 +18,14 @@ impl StartupError {
 
 impl fmt::Display for StartupError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(formatter, "{}: {}", self.context, self.source)
+        formatter.write_str(&self.context)
     }
 }
 
 impl fmt::Debug for StartupError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         // Rust reports errors returned from main using Debug.
-        fmt::Display::fmt(self, formatter)
+        write!(formatter, "{self}: {}", self.source)
     }
 }
 
@@ -92,6 +92,20 @@ mod tests {
     use axum::{body::Body, http::Request, http::StatusCode};
     use std::{env::VarError, error::Error, io, net::SocketAddr};
     use tower::ServiceExt;
+
+    #[test]
+    fn chain_report_includes_startup_cause_once() {
+        let error = StartupError::new("Startup failed", io::Error::other("fixture cause"));
+        let mut report = error.to_string();
+        let mut source = error.source();
+        while let Some(cause) = source {
+            report.push_str(": ");
+            report.push_str(&cause.to_string());
+            source = cause.source();
+        }
+
+        assert_eq!(report, "Startup failed: fixture cause");
+    }
 
     #[test]
     fn uses_default_address_when_health_bind_is_missing() {
